@@ -58,10 +58,11 @@
     "step": {
       "init": {
         "title": "Choose panel part-set mappings",
-        "description": "Away uses full set. Home and Night use the part sets already configured on your alarm. This does not change which zones belong to a part set.",
+        "description": "Away uses full set. Home, Night and Custom Bypass use the part sets already configured on your alarm. This does not change which zones belong to a part set.",
         "data": {
           "home_mode": "Home mode",
-          "night_mode": "Night mode"
+          "night_mode": "Night mode",
+          "custom_mode": "Custom bypass mode"
         }
       },
       "zones": {
@@ -70,7 +71,7 @@
       }
     },
     "error": {
-      "different_modes_required": "Choose different part sets for Home and Night."
+      "different_modes_required": "Choose different part sets for Home, Night and Custom Bypass."
     }
   }
 }

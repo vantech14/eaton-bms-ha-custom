@@ -5,10 +5,10 @@
     "@a-mavrides"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/a-mavrides/eaton-bms-ha",
+  "documentation": "https://github.com/vantech14/eaton-bms-ha-custom",
   "integration_type": "hub",
   "iot_class": "local_push",
-  "issue_tracker": "https://github.com/a-mavrides/eaton-bms-ha/issues",
+  "issue_tracker": "https://github.com/vantech14/eaton-bms-ha-custom/issues",
   "requirements": [],
-  "version": "0.3.0"
+  "version": "0.4.0"
 }
