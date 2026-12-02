@@ -38,7 +38,7 @@ Distributed under the [MIT licence](LICENSE).
 
 ## Installation
 
-Requires Home Assistant 2026.10.1 or later (the currently tested baseline).
+Minimum Home Assistant version: **2026.10.1**. Latest supported Home Assistant version: **2026.12.0**.
 
 ### HACS custom repository
 
