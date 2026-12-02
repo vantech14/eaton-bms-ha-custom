@@ -7,5 +7,5 @@ CONF_NIGHT_MODE = "night_mode"
 CONF_CUSTOM_MODE = "custom_mode"
 DEFAULT_PORT = 4433
 CONF_ZONE_TYPES = "zone_types"
-ZONE_TYPES = ("motion", "door", "window", "opening")
+ZONE_TYPES = ("fire", "motion", "door", "window", "opening", "perimeter", "technical")
 PART_MODES = ("partset-b", "partset-c", "partset-d", "partset")

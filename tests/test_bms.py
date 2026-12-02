@@ -332,7 +332,11 @@ async def test_command_refusal_has_panel_reason_without_retry(client, panel):
     assert len(panel["requests"]) == 1
 
 
-async def test_zone_options_keep_entity_identity(hass, client, panel):
+@pytest.mark.parametrize(("kind", "device_class"), [
+    ("fire", "safety"), ("motion", "motion"), ("door", "door"), ("window", "window"),
+    ("opening", "opening"), ("perimeter", None), ("technical", "problem"),
+])
+async def test_zone_options_keep_entity_identity(hass, client, panel, kind, device_class):
     entry = MockConfigEntry(domain=DOMAIN, data=entry_data(panel))
     entry.add_to_hass(hass)
     coordinator = BmsCoordinator(hass, entry, client)
@@ -343,11 +347,13 @@ async def test_zone_options_keep_entity_identity(hass, client, panel):
     result = await hass.config_entries.options.async_configure(flow["flow_id"],
                              {"home_mode": "partset-b", "night_mode": "partset-c", "custom_mode": "partset-d"})
     assert result["step_id"] == "zones"
-    result = await hass.config_entries.options.async_configure(flow["flow_id"], {"55": "door"})
+    result = await hass.config_entries.options.async_configure(flow["flow_id"], {"55": kind})
     assert result["type"] == "create_entry"
     updated = ZoneSensor(coordinator, "55", False)
     assert updated.unique_id == original.unique_id
-    assert updated.device_class == "door"
+    assert updated.device_class == device_class
+    assert updated.is_on == original.is_on
+    assert ZoneSensor(coordinator, "55", True).device_class == "tamper"
 
 
 async def test_unknown_zone_state_is_not_ready(hass, client, panel):

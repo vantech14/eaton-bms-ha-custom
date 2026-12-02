@@ -59,9 +59,18 @@ class ZoneSensor(BmsEntity, BinarySensorEntity):
             self._attr_entity_registry_enabled_default = False
         else:
             kind = coordinator.config_entry.options.get(CONF_ZONE_TYPES, {}).get(identifier, "motion")
-            self._attr_device_class = {"motion": BinarySensorDeviceClass.MOTION,
-                "door": BinarySensorDeviceClass.DOOR, "window": BinarySensorDeviceClass.WINDOW,
-                "opening": BinarySensorDeviceClass.OPENING}.get(kind, BinarySensorDeviceClass.MOTION)
+            self._attr_device_class = {
+                "fire": BinarySensorDeviceClass.SAFETY,
+                "motion": BinarySensorDeviceClass.MOTION,
+                "door": BinarySensorDeviceClass.DOOR,
+                "window": BinarySensorDeviceClass.WINDOW,
+                "opening": BinarySensorDeviceClass.OPENING,
+                "perimeter": None,
+                "technical": BinarySensorDeviceClass.PROBLEM,
+            }.get(kind, BinarySensorDeviceClass.MOTION)
+            if kind in ("fire", "perimeter", "technical"):
+                self._attr_icon = {"fire": "mdi:fire", "perimeter": "mdi:fence",
+                                   "technical": "mdi:tools"}[kind]
 
     @property
     def name(self):
@@ -98,7 +107,7 @@ class OutputSensor(BmsEntity, BinarySensorEntity):
 
 
 class PartitionStale(BmsEntity, BinarySensorEntity):
-    _attr_name = "Partition status stale"
+    _attr_name = "Partition status"
     _attr_device_class = BinarySensorDeviceClass.PROBLEM
     _attr_entity_category = EntityCategory.DIAGNOSTIC
 
