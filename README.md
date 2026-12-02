@@ -15,7 +15,7 @@ Thanks to [@a-mavrides](https://github.com/a-mavrides) for creating the [origina
 | --- | --- |
 | Alarm controls | Full Set, Part B, Part C, Part D and Unset using your normal alarm user PIN. The displayed state follows confirmation from the panel. |
 | Partition status | A dedicated read every three seconds picks up physical keypad changes even when the panel sends no partition event. A full system check runs on its own 60-second interval. |
-| Live zones and outputs | Motion and door activity arrive over the event stream. Zones support Fire, Motion, Door, Window, Opening, Perimeter, Technical and HUA (Hold-up / Panic) display types, with optional tamper sensors. Panel outputs expose their reported state. |
+| Live zones and outputs | Motion and door activity arrive over the event stream. Zones support Fire, Motion, Door, Window, Opening, Perimeter, Technical and HUA display types, with optional tamper sensors. Panel outputs expose their reported state. |
 | Setting and entry | Setting, entry delay, full-set readiness and blocking reasons. When the panel supplies an exit time, Home Assistant counts down locally and waits for panel confirmation before showing armed. |
 | Alarm and fault details | Last observed alarm, reported alarm type and triggering zone when supplied, alarm and fault counts, and individual equipment faults such as mains failure when reported. |
 | Connection health | Connection state, heartbeat and last-sync diagnostics, automatic reconnection and TLS certificate fingerprint verification. |
