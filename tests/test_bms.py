@@ -334,7 +334,7 @@ async def test_command_refusal_has_panel_reason_without_retry(client, panel):
 
 @pytest.mark.parametrize(("kind", "device_class"), [
     ("fire", "safety"), ("motion", "motion"), ("door", "door"), ("window", "window"),
-    ("opening", "opening"), ("perimeter", None), ("technical", "problem"),
+    ("opening", "opening"), ("perimeter", None), ("technical", "problem"), ("hua", "safety"),
 ])
 async def test_zone_options_keep_entity_identity(hass, client, panel, kind, device_class):
     entry = MockConfigEntry(domain=DOMAIN, data=entry_data(panel))

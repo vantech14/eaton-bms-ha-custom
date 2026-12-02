@@ -67,10 +67,11 @@ class ZoneSensor(BmsEntity, BinarySensorEntity):
                 "opening": BinarySensorDeviceClass.OPENING,
                 "perimeter": None,
                 "technical": BinarySensorDeviceClass.PROBLEM,
+                "hua": BinarySensorDeviceClass.SAFETY,
             }.get(kind, BinarySensorDeviceClass.MOTION)
-            if kind in ("fire", "perimeter", "technical"):
+            if kind in ("fire", "perimeter", "technical", "hua"):
                 self._attr_icon = {"fire": "mdi:fire", "perimeter": "mdi:fence",
-                                   "technical": "mdi:tools"}[kind]
+                                   "technical": "mdi:tools", "hua": "mdi:alarm-light"}[kind]
 
     @property
     def name(self):

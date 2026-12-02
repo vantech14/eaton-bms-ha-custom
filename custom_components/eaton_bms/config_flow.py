@@ -138,7 +138,7 @@ class BmsOptionsFlow(config_entries.OptionsFlow):
         types = self.config_entry.options.get(CONF_ZONE_TYPES, {})
         fields = {vol.Required(identifier, default=types.get(identifier, "motion")):
                   selector.SelectSelector(selector.SelectSelectorConfig(options=[
-                      {"value": value, "label": value.capitalize()} for value in ZONE_TYPES]))
+                      {"value": value, "label": "HUA (Hold-up / Panic)" if value == "hua" else value.capitalize()} for value in ZONE_TYPES]))
                   for identifier in zones}
         names = "\n".join(f"{identifier}: {zone.get('name', 'Zone')}" for identifier, zone in zones.items())
         return self.async_show_form(step_id="zones", data_schema=vol.Schema(fields),
