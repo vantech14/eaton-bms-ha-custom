@@ -1,6 +1,6 @@
 {
   "domain": "eaton_bms",
-  "name": "Eaton / Scantronic Local BMS",
+  "name": "Eaton / Scantronic Local BMS - Advanced",
   "codeowners": [
     "@a-mavrides"
   ],

@@ -1,4 +1,4 @@
-# Eaton / Scantronic Local BMS for Home Assistant
+# Eaton / Scantronic Local BMS - Advanced
 
 ![i-on BMS integration logo](custom_components/eaton_bms/brand/logo.png)
 
@@ -33,9 +33,9 @@ be installed as a custom repository before it is listed:
 
 1. In HACS, open the menu and select **Custom repositories**.
 2. Add `https://github.com/vantech14/eaton-bms-ha-custom` with category **Integration**.
-3. Download **Eaton / Scantronic Local BMS - Customised** and restart Home Assistant.
+3. Download **Eaton / Scantronic Local BMS - Advanced** and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration** and search for
-   **Eaton / Scantronic Local BMS**.
+   **Eaton / Scantronic Local BMS - Advanced**.
 
 ### Updating and rolling back with HACS
 
