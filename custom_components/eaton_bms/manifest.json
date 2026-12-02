@@ -2,7 +2,7 @@
   "domain": "eaton_bms",
   "name": "Eaton / Scantronic Local BMS - Advanced",
   "codeowners": [
-    "@a-mavrides"
+    "@vantech14"
   ],
   "config_flow": true,
   "documentation": "https://github.com/vantech14/eaton-bms-ha-custom",
@@ -10,5 +10,5 @@
   "iot_class": "local_push",
   "issue_tracker": "https://github.com/vantech14/eaton-bms-ha-custom/issues",
   "requirements": [],
-  "version": "0.4.2"
+  "version": "0.4.3"
 }
