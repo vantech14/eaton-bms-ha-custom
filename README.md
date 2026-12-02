@@ -4,7 +4,7 @@
 
 Monitor and control an Eaton Scantronic i-on alarm panel from Home Assistant over your local network. The integration uses the panel’s HTTPS BMS API and has been used with the i-on40H+ on firmware 7.07.01.
 
-Thank you to [@a-mavrides](https://github.com/a-mavrides) for building and sharing the [original Eaton BMS integration](https://github.com/a-mavrides/eaton-bms-ha). I maintain this Advanced fork as [@vantech14](https://github.com/vantech14). It builds on that work with three-second partition updates, configurable Part B/C/D assignments and additional zone display types, including HUA (hold-up/panic).
+Thanks to [@a-mavrides](https://github.com/a-mavrides) for creating the [original Eaton BMS integration](https://github.com/a-mavrides/eaton-bms-ha). This fork adds new features.
 
 **HACS custom repository URL** · `https://github.com/vantech14/eaton-bms-ha-custom`  
 [Installation](#installation) · [Releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) · [Report an issue](https://github.com/vantech14/eaton-bms-ha-custom/issues)
