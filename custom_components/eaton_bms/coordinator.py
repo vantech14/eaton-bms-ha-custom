@@ -19,6 +19,7 @@ from .alarm_details import ZONE_FIELDS, alarm_details
 _LOGGER = logging.getLogger(__name__)
 _PARTITION_POLL_INTERVAL = 3
 _PARTITION_POLL_MAX_BACKOFF = 60
+_PARTITION_STALE_SECONDS = 30
 
 
 class BmsCoordinator(DataUpdateCoordinator):
@@ -38,6 +39,9 @@ class BmsCoordinator(DataUpdateCoordinator):
         self._exit_samples = {}
         self.last_heartbeat = None
         self.last_event = None
+        self.last_partition_read = None
+        self.partition_stale = None
+        self._stale_timer = None
         self.last_sync = None
         self.last_command_errors = {}
         self.last_alarms = {}
@@ -151,7 +155,17 @@ class BmsCoordinator(DataUpdateCoordinator):
         old_partitions = (self.data or {}).get("partitions", {})
         for identifier in fresh["partitions"].keys() - old_partitions.keys():
             if fresh["partitions"][identifier]["in-alarm"]:
-                self._active_alarms.discard(identifier)
+                if self.data is None and identifier in self._active_alarms:
+                    # Continuity across downtime is unknown. Keep the timestamp
+                    # and rebuild the live cause from current panel evidence.
+                    record = self.last_alarms[identifier]
+                    self.last_alarms[identifier] = {**record, "zones": [], "zone_reported": False,
+                        "alarm_type": None, "alarm_name": "Alarm", "active_at_startup": True}
+                    if self._history_writable:
+                        self._history_changed = True
+                        self._store.async_delay_save(self._history_payload, 0)
+                else:
+                    self._active_alarms.discard(identifier)
         self.last_sync = dt_util.utcnow()
         previous = self.data or {}
         # An unchanged old notice can survive clearance. Only newly observed
@@ -170,7 +184,26 @@ class BmsCoordinator(DataUpdateCoordinator):
                   if self._changes.get(("partitions", key), 0) <= revision}
         self._record_alarms({**fresh, "partitions": stable, "alarms": new_notices})
         self.stream_connected = self._stream_open
+        self._partition_read_succeeded()
         return fresh
+
+    def _partition_read_succeeded(self):
+        recovered = self.partition_stale is True
+        self.last_partition_read = dt_util.utcnow()
+        self.partition_stale = False
+        if self._tasks:
+            self._arm_stale_timer()
+        return recovered
+
+    def _arm_stale_timer(self):
+        if self._stale_timer:
+            self._stale_timer.cancel()
+        self._stale_timer = self.hass.loop.call_later(_PARTITION_STALE_SECONDS, self._mark_stale)
+
+    def _mark_stale(self):
+        self._stale_timer = None
+        self.partition_stale = True
+        self.async_update_listeners()
 
     def _connected(self, value: bool) -> None:
         self.stream_connected = value
@@ -251,7 +284,12 @@ class BmsCoordinator(DataUpdateCoordinator):
                 status = self._merge_status(partitions[identifier], fresh[identifier])
                 partitions[identifier] = status
                 self._update_exit_deadline(identifier, status)
+            recovered = False
+            if fresh.keys() == partitions.keys():
+                recovered = self._partition_read_succeeded()
             if partitions == current["partitions"]:
+                if recovered:
+                    self.async_update_listeners()
                 return True
             self.data = {**current, "partitions": partitions}
             self._record_alarms({**self.data, "alarms": {}})
@@ -307,11 +345,16 @@ class BmsCoordinator(DataUpdateCoordinator):
             self.hass.async_create_background_task(
                 self._partition_loop(), "Eaton BMS partition polling")]
 
+        self._arm_stale_timer()
+
     async def stop(self):
         for task in self._tasks:
             task.cancel()
         await asyncio.gather(*self._tasks, return_exceptions=True)
         self._tasks.clear()
+        if self._stale_timer:
+            self._stale_timer.cancel()
+            self._stale_timer = None
         self._connected(False)
         if self._history_changed:
             try:

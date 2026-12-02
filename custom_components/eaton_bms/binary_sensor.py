@@ -25,7 +25,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         if identifier and identifier not in initial_faults:
             restored.append(FaultSensor(coordinator, identifier, record.original_name))
             known["faults"].add(identifier)
-    async_add_entities([*restored, ConnectionSensor(coordinator), PanelProblem(coordinator)])
+    async_add_entities([*restored, PartitionStale(coordinator), ConnectionSensor(coordinator), PanelProblem(coordinator)])
     def discover():
         entities = []
         for group in known:
@@ -95,6 +95,29 @@ class OutputSensor(BmsEntity, BinarySensorEntity):
     @property
     def is_on(self):
         return self.coordinator.data["outputs"].get(self.identifier, {}).get("state") == "on"
+
+
+class PartitionStale(BmsEntity, BinarySensorEntity):
+    _attr_name = "Partition status stale"
+    _attr_device_class = BinarySensorDeviceClass.PROBLEM
+    _attr_entity_category = EntityCategory.DIAGNOSTIC
+
+    def __init__(self, coordinator):
+        super().__init__(coordinator, "partition_status_stale")
+
+    @property
+    def available(self):
+        return True
+
+    @property
+    def is_on(self):
+        return self.coordinator.partition_stale
+
+    @property
+    def extra_state_attributes(self):
+        if self.is_on and self.coordinator.last_partition_read:
+            return {"last_successful_read": self.coordinator.last_partition_read.isoformat()}
+        return {}
 
 
 class ConnectionSensor(BmsEntity, BinarySensorEntity):

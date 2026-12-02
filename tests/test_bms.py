@@ -236,10 +236,10 @@ async def test_duplicate_and_options_flow(hass, panel):
     assert result["type"] == "abort" and result["reason"] == "already_configured"
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(flow["flow_id"],
-                                                              {"home_mode": "partset-b", "night_mode": "partset-b"})
+                                                              {"home_mode": "partset-b", "night_mode": "partset-b", "custom_mode": "partset-d"})
     assert result["errors"] == {"base": "different_modes_required"}
     result = await hass.config_entries.options.async_configure(flow["flow_id"],
-                                                              {"home_mode": "partset", "night_mode": "partset-d"})
+                                                              {"home_mode": "partset", "night_mode": "partset-d", "custom_mode": "partset-c"})
     assert result["step_id"] == "zones"
     result = await hass.config_entries.options.async_configure(flow["flow_id"], {})
     assert result["type"] == "create_entry"
@@ -341,7 +341,7 @@ async def test_zone_options_keep_entity_identity(hass, client, panel):
     original = ZoneSensor(coordinator, "55", False)
     flow = await hass.config_entries.options.async_init(entry.entry_id)
     result = await hass.config_entries.options.async_configure(flow["flow_id"],
-                             {"home_mode": "partset-b", "night_mode": "partset-c"})
+                             {"home_mode": "partset-b", "night_mode": "partset-c", "custom_mode": "partset-d"})
     assert result["step_id"] == "zones"
     result = await hass.config_entries.options.async_configure(flow["flow_id"], {"55": "door"})
     assert result["type"] == "create_entry"
@@ -414,23 +414,24 @@ async def test_last_alarm_persists_clearance_restart_and_next_episode(hass, clie
     coordinator = BmsCoordinator(hass, entry, client)
     await coordinator.async_refresh()
     data, _ = apply_event(coordinator.data, Event('partition', '{"id":"1","in-alarm":true,"alarm-type":4,"affects-zone":55}'))
-    await coordinator._track_alarms(data)
+    coordinator._record_alarms(data)
     timestamp = coordinator.last_alarms['1']['observed_at']
-    await coordinator._track_alarms(data)
+    coordinator._record_alarms(data)
     assert coordinator.last_alarms['1']['observed_at'] == timestamp
     data, _ = apply_event(data, Event('partition', '{"id":"1","in-alarm":false}'))
-    await coordinator._track_alarms(data)
+    coordinator._record_alarms(data)
     coordinator.async_set_updated_data(data)
     assert TriggeringZone(coordinator, '1').native_value == 'No active alarm'
     assert TriggeringZone(coordinator, '1').extra_state_attributes['zones'] == []
     assert LastAlarm(coordinator, '1').native_value is not None
+    await coordinator.stop()
     restored = BmsCoordinator(hass, entry, client)
     await restored._async_setup()
     assert restored.last_alarms['1']['observed_at'] == timestamp
     assert restored.last_alarms['1']['zones'][0]['id'] == '55'
     assert not restored.last_alarms['1']['active']
     data, _ = apply_event(data, Event('partition', '{"id":"1","in-alarm":true,"alarm-type":7}'))
-    await restored._track_alarms(data)
+    restored._record_alarms(data)
     assert restored.last_alarms['1']['zones'] == []
     assert restored.last_alarms['1']['alarm_name'] == 'Panic'
 
@@ -441,7 +442,7 @@ async def test_missing_alarm_zone_and_quiet_diagnostics(hass, client, panel):
     coordinator = BmsCoordinator(hass, entry, client)
     await coordinator.async_refresh()
     data, _ = apply_event(coordinator.data, Event('partition', '{"id":"1","in-alarm":true}'))
-    await coordinator._track_alarms(data)
+    coordinator._record_alarms(data)
     coordinator.async_set_updated_data(data)
     assert TriggeringZone(coordinator, '1').native_value == 'Not reported'
     assert not TimestampSensor(coordinator, 'last_event', 'Last event').entity_registry_enabled_default
@@ -496,16 +497,106 @@ async def test_alarm_event_during_storage_write_wins_over_snapshot(hass, client,
     coordinator = BmsCoordinator(hass, entry, client)
     await coordinator.async_refresh()
     panel['partition']['in-alarm'] = True
-    fired = False
-    async def save(payload):
-        nonlocal fired
-        if not fired:
-            fired = True
-            data, changed = apply_event(coordinator.data, Event('partition', '{"id":"1","in-alarm":false}'))
-            coordinator._revision += 1
-            coordinator._changes[changed] = coordinator._revision
-            coordinator.async_set_updated_data(data)
-            await coordinator._track_alarms(data)
-    with patch.object(coordinator._store, 'async_save', save):
+    entered, finish = asyncio.Event(), asyncio.Event()
+    write = coordinator._store._async_write_data
+
+    async def delayed_write(payload):
+        entered.set()
+        await finish.wait()
+        await write(payload)
+
+    with patch.object(coordinator._store, "_async_write_data", delayed_write):
         await coordinator.async_refresh()
-    assert coordinator.data['partitions']['1']['in-alarm'] is False
+        await asyncio.wait_for(entered.wait(), 2)
+        data, _ = apply_event(coordinator.data, Event("partition", '{"id":"1","in-alarm":false}'))
+        coordinator.data = data
+        coordinator._record_alarms(data)
+        finish.set()
+        await coordinator.stop()
+    assert coordinator.data["partitions"]["1"]["in-alarm"] is False
+    restored = BmsCoordinator(hass, entry, client)
+    await restored._async_setup()
+    assert restored.last_alarms["1"]["active"] is False
+
+
+async def test_active_alarm_at_restart(hass, client, panel):
+    entry = MockConfigEntry(domain=DOMAIN, data=entry_data(panel))
+    entry.add_to_hass(hass)
+    panel["partition"]["in-alarm"] = True
+    first = BmsCoordinator(hass, entry, client)
+    await first.async_refresh()
+    observed = first.last_alarms["1"]["observed_at"]
+    await first.stop()
+    restored = BmsCoordinator(hass, entry, client)
+    await restored._async_setup()
+    await restored.async_refresh()
+    assert restored.last_alarms["1"]["observed_at"] == observed
+    assert restored.last_alarms["1"]["active_at_startup"]
+    await restored.stop()
+
+
+async def test_partition_read_health(hass, client, panel):
+    from custom_components.eaton_bms.binary_sensor import PartitionStale
+    entry = MockConfigEntry(domain=DOMAIN)
+    entry.add_to_hass(hass)
+    c = BmsCoordinator(hass, entry, client)
+    await c.async_refresh()
+    health = PartitionStale(c)
+    assert health.is_on is False
+    last_read = c.last_partition_read
+    c._mark_stale()
+    assert health.is_on and health.extra_state_attributes["last_successful_read"] == last_read.isoformat()
+    await c._poll_partitions()
+    assert health.is_on is False and health.extra_state_attributes == {}
+    assert c.last_partition_read >= last_read
+
+
+async def test_custom_mode_controls_and_feedback(hass, client, panel):
+    entry = MockConfigEntry(domain=DOMAIN, options={"home_mode": "partset-d",
+        "night_mode": "partset-b", "custom_mode": "partset-c"})
+    entry.add_to_hass(hass)
+    c = BmsCoordinator(hass, entry, client)
+    await c.async_refresh()
+    c.stream_connected = True
+    alarm = PartitionAlarm(c, "1")
+    await alarm.async_alarm_arm_custom_bypass("5678")
+    assert panel["partition"]["state"] == "partset-c"
+    assert alarm.alarm_state == AlarmControlPanelState.ARMED_CUSTOM_BYPASS
+
+
+async def test_missing_history_recovers_last_alarm_entity_timestamp(hass, panel):
+    from homeassistant.core import State
+    from pytest_homeassistant_custom_component.common import mock_restore_cache
+
+    entity_id = "sensor.test_house_last_alarm"
+    timestamp = "2026-01-02T03:04:05+00:00"
+    mock_restore_cache(hass, [State(entity_id, timestamp)])
+    entry = MockConfigEntry(domain=DOMAIN, data=entry_data(panel))
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    try:
+        await hass.async_block_till_done()
+        assert hass.states.get(entity_id).state == timestamp
+        assert entry.runtime_data.last_alarms == {}
+    finally:
+        await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_fault_entity_retains_id_at_clear_restart(hass, panel):
+    from homeassistant.helpers import entity_registry as er
+
+    panel["faults"] = [{"id": "mains", "type": "123", "ui-string": "Panel A/C Fail"}]
+    entry = MockConfigEntry(domain=DOMAIN, data=entry_data(panel))
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    registry = er.async_get(hass)
+    entity_id = registry.async_get_entity_id("binary_sensor", DOMAIN, f"{entry.entry_id}_fault_mains")
+    assert entity_id is not None
+    registry.async_update_entity(entity_id, disabled_by=None)
+    panel["faults"] = []
+    assert await hass.config_entries.async_reload(entry.entry_id)
+    try:
+        await wait_for(lambda: hass.states.get(entity_id) and hass.states.get(entity_id).state == "off")
+    finally:
+        await hass.config_entries.async_unload(entry.entry_id)

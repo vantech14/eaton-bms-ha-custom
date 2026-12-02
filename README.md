@@ -12,7 +12,7 @@ This fork adds faster alarm status feedback and direct Part D arming for the Eat
 
 - Faster keypad feedback. During testing on firmware 7.07.01, zone events arrived immediately, but physical keypad changes could take around 46 seconds to appear in Home Assistant. The integration now checks partition status every three seconds using the existing HTTPS session. Live zone events, heartbeats and the 60-second full system check continue as before.
 
-- Part D arming. Home Assistant’s Arm Custom Bypass action sends the panel’s partset-d command using the normal alarm user PIN. Home Assistant displays the state confirmed by the panel.
+- Part D arming. Home Assistant’s Arm Custom Bypass action defaults to the panel’s partset-d command using the normal alarm user PIN. Home Assistant displays the state confirmed by the panel.
 
 - More reliable state updates. Newer live events take precedence over older poll responses. Repeated exit-time readings preserve the countdown, and cached alarm details from a previous incident are excluded when recording a new alarm.
 
@@ -20,7 +20,7 @@ This fork adds faster alarm status feedback and direct Part D arming for the Eat
 
 - Live PIR/zone feedback, including wired expanders, while the alarm is disarmed.
 - Partition status and explicit PIN-required Full set, Part set and Unset actions.
-- Configurable Home/Night mappings to the panel's existing part sets.
+- Configurable Home, Night and Custom Bypass mappings to the panel's existing part sets.
 - Motion, door, window or opening sensor classes for zones; optional tamper diagnostics.
 - Panel faults, active alarms, full-set readiness and blocked-arm reasons.
 - Open-zone notices are kept separate from equipment faults.
@@ -43,10 +43,23 @@ Default HACS store inclusion is subject to maintainer review. The repository can
 be installed as a custom repository before it is listed:
 
 1. In HACS, open the menu and select **Custom repositories**.
-2. Add `https://github.com/a-mavrides/eaton-bms-ha` with category **Integration**.
+2. Add `https://github.com/vantech14/eaton-bms-ha-custom` with category **Integration**.
 3. Download **Eaton / Scantronic Local BMS** and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration** and search for
    **Eaton / Scantronic Local BMS**.
+
+### Updating and rolling back with HACS
+
+Publish a GitHub Release for each supported version. Match the tag to the integration manifest version (for example, tag `v0.4.0` for manifest `0.4.0`). Keep older releases published. The repository layout supports installation from the release source without an uploaded ZIP.
+
+For updates, download the new version in HACS and restart Home Assistant. To roll back, open this repository in HACS, choose **Redownload**, select the previous release and restart. Keep your existing Eaton integration entry. If switching from a manual installation, back up local edits before HACS replaces the files. Restore your previous part-set options or keypad labels if you roll back to a version with a fixed Custom Bypass mapping.
+
+### Changes in 0.4.0
+
+- Last Alarm can recover its timestamp from Home Assistant's restored entity state if the integration history is missing. After a restart into an active alarm, a previously active record keeps its timestamp. Current panel evidence supplies the cause because continuity across downtime is uncertain.
+- The **Partition status stale** diagnostic turns on after 30 seconds without a successful partition status read and clears after recovery. Its last successful read timestamp appears while stale. This uses existing requests.
+- **Configure** now offers all three part-set assignments. Existing Home and Night choices are retained. Custom Bypass defaults to D.
+- Previously discovered equipment fault sensors retain their IDs after restart.
 
 ### Manual installation
 
@@ -83,9 +96,10 @@ BMS credentials are stored in HA's integration configuration.
 | Away | Full set (`fullset`) |
 | Home | Part set B (`partset-b`), default mapping |
 | Night | Part set C (`partset-c`), default mapping |
+| Custom Bypass | Part set D (`partset-d`), default mapping |
 | Disarm | Unset (`unset`) |
 
-Use **Configure** to map Home/Night to `partset-b`, `partset-c`, `partset-d`, or
+Use **Configure** to assign distinct Home, Night and Custom Bypass mappings to `partset-b`, `partset-c`, `partset-d`, or
 `partset`. The panel determines zone membership in those modes; the integration
 never reprograms it. Commands are not retried automatically or used to force/bypass
 faults. State changes come from panel feedback, not an assumed command success.
@@ -140,7 +154,7 @@ Local BMS discovery and disarmed PIR/restore events have been physically confirm
 on an **i-on40H+ running firmware 8.00.34**, with 10 zones including an upstairs
 expander. Other panels/firmware require compatibility testing.
 
-**28 tests pass** with Home Assistant **2026.10.1** and Python **3.14.8** using native
+The test suite uses Home Assistant **2026.10.1** and Python **3.14** with native
 HA setup/services and a loopback HTTPS simulator. Tests cover authentication and
 certificate trust, PIR feedback, reconnect, discovery, commands, fault classification,
 readiness, persistent last-alarm records, countdowns without added requests,
@@ -174,5 +188,5 @@ Reads: `/system/`, `/system/partitions/`, `/system/partitions-N/zones/`, `/outpu
 `/system/partitions-N/`, using the supplied user PIN with the BMS password.
 No installer/web login, `ssid` session or keypad simulation is used.
 
-Report issues at https://github.com/a-mavrides/eaton-bms-ha/issues with your panel
+Report issues at https://github.com/vantech14/eaton-bms-ha-custom/issues with your panel
 model, firmware, HA version and sanitized logs. Never post credentials or raw HAR files.

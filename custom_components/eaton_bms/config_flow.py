@@ -10,7 +10,7 @@ from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers import selector
 
 from .api import BmsAuthError, BmsCertificateError, BmsClient, BmsError, discover_fingerprint
-from .const import (CONF_FINGERPRINT, CONF_HOME_MODE, CONF_NIGHT_MODE, CONF_PIN,
+from .const import (CONF_CUSTOM_MODE, CONF_FINGERPRINT, CONF_HOME_MODE, CONF_NIGHT_MODE, CONF_PIN,
                     CONF_ZONE_TYPES, DEFAULT_PORT, DOMAIN, PART_MODES, ZONE_TYPES)
 
 
@@ -118,12 +118,13 @@ class BmsOptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         errors = {}
         if user_input is not None:
-            if user_input[CONF_HOME_MODE] == user_input[CONF_NIGHT_MODE]:
+            if len({user_input[key] for key in (CONF_HOME_MODE, CONF_NIGHT_MODE, CONF_CUSTOM_MODE)}) != 3:
                 errors["base"] = "different_modes_required"
             else:
                 self._options = {**self.config_entry.options, **user_input}
                 return await self.async_step_zones()
         return self.async_show_form(step_id="init", errors=errors, data_schema=vol.Schema({
+            vol.Required(CONF_CUSTOM_MODE, default=self.config_entry.options.get(CONF_CUSTOM_MODE, "partset-d")): vol.In(PART_MODES),
             vol.Required(CONF_HOME_MODE, default=self.config_entry.options.get(CONF_HOME_MODE, "partset-b")): vol.In(PART_MODES),
             vol.Required(CONF_NIGHT_MODE, default=self.config_entry.options.get(CONF_NIGHT_MODE, "partset-c")): vol.In(PART_MODES),
         }))
