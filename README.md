@@ -1,5 +1,7 @@
 # Eaton / Scantronic Local BMS - Advanced
 
+**Integration version 0.4.5**
+
 ![i-on BMS integration logo](custom_components/eaton_bms/brand/logo.png)
 
 Monitor and control an Eaton Scantronic i-on alarm panel from Home Assistant over your local network. The integration uses the panel’s HTTPS BMS API and has been used with the i-on40H+ on firmware 7.07.01.
@@ -15,12 +17,22 @@ Thanks to [@a-mavrides](https://github.com/a-mavrides) for creating the [origina
 | --- | --- |
 | Alarm controls | Full Set, Part B, Part C, Part D and Unset using your normal alarm user PIN. The displayed state follows confirmation from the panel. |
 | Partition status | A dedicated read every three seconds picks up physical keypad changes even when the panel sends no partition event. A full system check runs on its own 60-second interval. |
-| Live zones and outputs | Motion and door activity arrive over the event stream. Zones support Fire, Motion, Door, Window, Opening, Perimeter, Technical and HUA display types, with optional tamper sensors. Panel outputs expose their reported state. |
+| Live zones and outputs | Motion and door activity arrive over the event stream. Zones support Fire, Motion, Door, Window, Opening, Perimeter, Technical and Panic display types, with optional tamper sensors. Panel outputs expose their reported state. |
 | Setting and entry | Setting, entry delay, full-set readiness and blocking reasons. When the panel supplies an exit time, Home Assistant counts down locally and waits for panel confirmation before showing armed. |
 | Alarm and fault details | Last observed alarm, reported alarm type and triggering zone when supplied, alarm and fault counts, and individual equipment faults such as mains failure when reported. |
 | Connection health | Connection state, heartbeat and last-sync diagnostics, automatic reconnection and TLS certificate fingerprint verification. |
 
-Version **0.4.0** adds independent Home, Night and Custom Bypass assignments, a partition-data freshness diagnostic, and recovery of previously discovered fault sensors and saved alarm timestamps after restart. Check [published releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) for versions available through HACS.
+## Changes since the original integration
+
+- **0.3.0** added Part D arming through Custom Bypass and three-second partition reads for faster keypad feedback. Polling reuses the fingerprint-verified HTTPS session, backs off after errors and protects newer live events from older responses. Repeated exit-time readings preserve the running countdown. Zone events stay live and full reconciliation runs independently every 60 seconds.
+- **0.4.0** made Home, Night and Custom Bypass independently assignable, preserving existing Home and Night choices. A partition diagnostic flags 30 seconds without a successful status read and clears on recovery. Previously discovered equipment fault sensors retain their IDs after restart. Last Alarm can recover its timestamp from Home Assistant when local history is missing and uses current panel evidence for the cause of an active alarm. The README documents HACS updates and rollback for this fork.
+- **0.4.1** added Fire, Perimeter and Technical to the existing Motion, Door, Window and Opening display types, and renamed the partition diagnostic to **Partition status**.
+- **0.4.2** added a safety-class zone display option for panic inputs. **0.4.4** shortened its original label to HUA.
+- **0.4.3** identified **@vantech14** as maintainer of the Advanced fork in Home Assistant and credited the original developer in the README.
+- **0.4.5** renames the zone option to **Panic** to match the alarm terminology. Existing zone assignments, entity IDs and automations carry over.
+- Simulator tests cover partition polling, restart recovery, part-set assignments and zone display types.
+
+See [published releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) for versions available through HACS.
 
 Distributed under the [MIT licence](LICENSE).
 
@@ -41,16 +53,9 @@ be installed as a custom repository before it is listed:
 
 ### Updating and rolling back with HACS
 
-Publish a GitHub Release for each supported version. Match the tag to the integration manifest version (for example, tag `v0.4.0` for manifest `0.4.0`). Keep older releases published. The repository layout supports installation from the release source without an uploaded ZIP.
+Publish a GitHub Release for each supported version. Match the tag to the integration manifest version (for example, tag `v0.4.5` for manifest `0.4.5`). Keep older releases published. The repository layout supports installation from the release source without an uploaded ZIP.
 
 For updates, download the new version in HACS and restart Home Assistant. To roll back, open this repository in HACS, choose **Redownload**, select the previous release and restart. Keep your existing Eaton integration entry. If switching from a manual installation, back up local edits before HACS replaces the files. Restore your previous part-set options or keypad labels if you roll back to a version with a fixed Custom Bypass mapping.
-
-### Changes in 0.4.0
-
-- Last Alarm can recover its timestamp from Home Assistant's restored entity state if the integration history is missing. After a restart into an active alarm, a previously active record keeps its timestamp. Current panel evidence supplies the cause because continuity across downtime is uncertain.
-- The **Partition status** (called **Partition status stale** in 0.4.0) diagnostic turns on after 30 seconds without a successful partition status read and clears after recovery. Its last successful read timestamp appears while stale. This uses existing requests.
-- **Configure** now offers all three part-set assignments. Existing Home and Night choices are retained. Custom Bypass defaults to D.
-- Previously discovered equipment fault sensors retain their IDs after restart.
 
 ### Manual installation
 
