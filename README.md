@@ -1,37 +1,26 @@
-# Eaton / Scantronic Local BMS for Home Assistant - Customised
+# Eaton / Scantronic Local BMS for Home Assistant
 
 ![i-on BMS integration logo](custom_components/eaton_bms/brand/logo.png)
 
-A fully local Home Assistant custom integration for Eaton / Scantronic i-on
-alarm panels exposing the BMS API. No Control4 controller, cloud account, MQTT
-broker or additional alarm hardware is required.
+Monitor and control an Eaton Scantronic i-on alarm panel from Home Assistant over your local network. This community-maintained fork uses the panel’s HTTPS BMS API and has been used with the i-on40H+ on firmware 7.07.01.
 
-## Fork Notes
+**HACS custom repository URL** · `https://github.com/vantech14/eaton-bms-ha-custom`  
+[Installation](#installation) · [Releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) · [Report an issue](https://github.com/vantech14/eaton-bms-ha-custom/issues)
 
-This fork adds faster alarm status feedback and direct Part D arming for the Eaton Scantronic i-on40H+.
+## What the integration provides
 
-- Faster keypad feedback. During testing on firmware 7.07.01, zone events arrived immediately, but physical keypad changes could take around 46 seconds to appear in Home Assistant. The integration now checks partition status every three seconds using the existing HTTPS session. Live zone events, heartbeats and the 60-second full system check continue as before.
+| Function | What you get in Home Assistant |
+| --- | --- |
+| Alarm controls | Full Set, Part B, Part C, Part D and Unset using your normal alarm user PIN. The displayed state follows confirmation from the panel. |
+| Partition status | A dedicated read every three seconds picks up physical keypad changes even when the panel sends no partition event. A full system check runs on its own 60-second interval. |
+| Live zones and outputs | Motion and door activity arrive over the event stream. Zones support motion, door, window and opening display types, with optional tamper sensors. Panel outputs expose their reported state. |
+| Setting and entry | Setting, entry delay, full-set readiness and blocking reasons. When the panel supplies an exit time, Home Assistant counts down locally and waits for panel confirmation before showing armed. |
+| Alarm and fault details | Last observed alarm, reported alarm type and triggering zone when supplied, alarm and fault counts, and individual equipment faults such as mains failure when reported. |
+| Connection health | Connection state, heartbeat and last-sync diagnostics, automatic reconnection and TLS certificate fingerprint verification. |
 
-- Part D arming. Home Assistant’s Arm Custom Bypass action defaults to the panel’s partset-d command using the normal alarm user PIN. Home Assistant displays the state confirmed by the panel.
+Version **0.4.0** adds independent Home, Night and Custom Bypass assignments, a partition-data freshness diagnostic, and recovery of previously discovered fault sensors and saved alarm timestamps after restart. Check [published releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) for versions available through HACS.
 
-- More reliable state updates. Newer live events take precedence over older poll responses. Repeated exit-time readings preserve the countdown, and cached alarm details from a previous incident are excluded when recording a new alarm.
-
-## Features
-
-- Live PIR/zone feedback, including wired expanders, while the alarm is disarmed.
-- Partition status and explicit PIN-required Full set, Part set and Unset actions.
-- Configurable Home, Night and Custom Bypass mappings to the panel's existing part sets.
-- Motion, door, window or opening sensor classes for zones; optional tamper diagnostics.
-- Panel faults, active alarms, full-set readiness and blocked-arm reasons.
-- Open-zone notices are kept separate from equipment faults.
-- Read-only programmable output status; it is not a physical door/lock sensor.
-- Connection diagnostics, automatic discovery and reconnect/resynchronization.
-- Exit countdown updated locally without additional panel requests.
-- Last-alarm details retained through clearance and HA restarts.
-- Triggering zone only when explicitly reported by the alarm payload.
-- Optional room-occupancy helper example in `examples/`.
-
-Independently developed; not an official Eaton or Control4 product. MIT licensed.
+Based on the [original Eaton BMS integration](https://github.com/a-mavrides/eaton-bms-ha). Distributed under the [MIT licence](LICENSE).
 
 ## Installation
 
@@ -44,7 +33,7 @@ be installed as a custom repository before it is listed:
 
 1. In HACS, open the menu and select **Custom repositories**.
 2. Add `https://github.com/vantech14/eaton-bms-ha-custom` with category **Integration**.
-3. Download **Eaton / Scantronic Local BMS** and restart Home Assistant.
+3. Download **Eaton / Scantronic Local BMS - Customised** and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration** and search for
    **Eaton / Scantronic Local BMS**.
 
