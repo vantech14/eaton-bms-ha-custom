@@ -7,11 +7,11 @@ import aiohttp
 import pytest
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.eaton_bms import coordinator as module
-from custom_components.eaton_bms.api import BmsAuthError, BmsError, Event, apply_event
-from custom_components.eaton_bms.alarm_control_panel import PartitionAlarm
-from custom_components.eaton_bms.coordinator import BmsCoordinator
-from custom_components.eaton_bms.const import DOMAIN
+from custom_components.scantronic_alarm import coordinator as module
+from custom_components.scantronic_alarm.api import BmsAuthError, BmsError, Event, apply_event
+from custom_components.scantronic_alarm.alarm_control_panel import PartitionAlarm
+from custom_components.scantronic_alarm.coordinator import BmsCoordinator
+from custom_components.scantronic_alarm.const import DOMAIN
 
 
 async def setup(hass, client):

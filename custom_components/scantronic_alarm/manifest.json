@@ -1,0 +1,14 @@
+{
+  "domain": "scantronic_alarm",
+  "name": "Eaton Scantronic Alarm Monitor and Control",
+  "codeowners": [
+    "@vantech14"
+  ],
+  "config_flow": true,
+  "documentation": "https://github.com/vantech14/eaton-scantronic-alarm-monitor-control",
+  "integration_type": "hub",
+  "iot_class": "local_push",
+  "issue_tracker": "https://github.com/vantech14/eaton-scantronic-alarm-monitor-control/issues",
+  "requirements": [],
+  "version": "0.5.0"
+}

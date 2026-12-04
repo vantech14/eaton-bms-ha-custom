@@ -6,14 +6,14 @@ from homeassistant.components.alarm_control_panel import AlarmControlPanelState
 from homeassistant.exceptions import HomeAssistantError
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-from custom_components.eaton_bms.api import BmsAuthError, BmsCertificateError, BmsError, Event, apply_event
-from custom_components.eaton_bms.const import DOMAIN
-from custom_components.eaton_bms.coordinator import BmsCoordinator
-from custom_components.eaton_bms.alarm_control_panel import PartitionAlarm
-from custom_components.eaton_bms.binary_sensor import ReadySensor, PanelProblem, FaultSensor, ZoneSensor
-from custom_components.eaton_bms.sensor import NoticeCount
-from custom_components.eaton_bms.sensor import LastAlarm, TriggeringZone, ExitCountdown, TimestampSensor
-from custom_components.eaton_bms.alarm_details import alarm_details
+from custom_components.scantronic_alarm.api import BmsAuthError, BmsCertificateError, BmsError, Event, apply_event
+from custom_components.scantronic_alarm.const import DOMAIN
+from custom_components.scantronic_alarm.coordinator import BmsCoordinator
+from custom_components.scantronic_alarm.alarm_control_panel import PartitionAlarm
+from custom_components.scantronic_alarm.binary_sensor import ReadySensor, PanelProblem, FaultSensor, ZoneSensor
+from custom_components.scantronic_alarm.sensor import NoticeCount
+from custom_components.scantronic_alarm.sensor import LastAlarm, TriggeringZone, ExitCountdown, TimestampSensor
+from custom_components.scantronic_alarm.alarm_details import alarm_details
 
 
 def ui_data(panel):
@@ -542,7 +542,7 @@ async def test_active_alarm_at_restart(hass, client, panel):
 
 
 async def test_partition_read_health(hass, client, panel):
-    from custom_components.eaton_bms.binary_sensor import PartitionStale
+    from custom_components.scantronic_alarm.binary_sensor import PartitionStale
     entry = MockConfigEntry(domain=DOMAIN)
     entry.add_to_hass(hass)
     c = BmsCoordinator(hass, entry, client)

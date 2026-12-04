@@ -1,5 +1,5 @@
 """Eaton local BMS constants."""
-DOMAIN = "eaton_bms"
+DOMAIN = "scantronic_alarm"
 CONF_PIN = "bms_pin"
 CONF_FINGERPRINT = "certificate_sha256"
 CONF_HOME_MODE = "home_mode"

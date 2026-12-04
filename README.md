@@ -1,15 +1,15 @@
-# Eaton / Scantronic Local BMS - Advanced
+# Eaton Scantronic Alarm Monitor and Control
 
-**Integration version 0.4.5**
+**Integration version 0.5.0**
 
-![i-on BMS integration logo](custom_components/eaton_bms/brand/logo.png)
+![i-on BMS integration logo](custom_components/scantronic_alarm/brand/logo.png)
 
 Monitor and control an Eaton Scantronic i-on alarm panel from Home Assistant over your local network. The integration uses the panel’s HTTPS BMS API and has been used with the i-on40H+ on firmware 7.07.01.
 
 Thanks to [@a-mavrides](https://github.com/a-mavrides) for creating the [original Eaton BMS integration](https://github.com/a-mavrides/eaton-bms-ha). This fork adds new features.
 
-**HACS custom repository URL** · `https://github.com/vantech14/eaton-bms-ha-custom`  
-[Installation](#installation) · [Releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) · [Report an issue](https://github.com/vantech14/eaton-bms-ha-custom/issues)
+**HACS custom repository URL** · `https://github.com/vantech14/eaton-scantronic-alarm-monitor-control`  
+[Installation](#installation) · [Releases](https://github.com/vantech14/eaton-scantronic-alarm-monitor-control/releases) · [Report an issue](https://github.com/vantech14/eaton-scantronic-alarm-monitor-control/issues)
 
 ## What the integration provides
 
@@ -32,9 +32,13 @@ Thanks to [@a-mavrides](https://github.com/a-mavrides) for creating the [origina
 - **0.4.5** renames the zone option to **Panic** to match the alarm terminology. Existing zone assignments, entity IDs and automations carry over.
 - Simulator tests cover partition polling, restart recovery, part-set assignments and zone display types.
 
-See [published releases](https://github.com/vantech14/eaton-bms-ha-custom/releases) for versions available through HACS.
+See [published releases](https://github.com/vantech14/eaton-scantronic-alarm-monitor-control/releases) for versions available through HACS.
 
 Distributed under the [MIT licence](LICENSE).
+
+## Upgrading from 0.4.x
+
+The integration domain changes from `eaton_bms` to `scantronic_alarm`. Existing installations should stay on 0.4.5 until the migration procedure has been tested. Keep the existing configuration entry and take a full Home Assistant backup before upgrading.
 
 ## Installation
 
@@ -46,10 +50,10 @@ Default HACS store inclusion is subject to maintainer review. The repository can
 be installed as a custom repository before it is listed:
 
 1. In HACS, open the menu and select **Custom repositories**.
-2. Add `https://github.com/vantech14/eaton-bms-ha-custom` with category **Integration**.
-3. Download **Eaton / Scantronic Local BMS - Advanced** and restart Home Assistant.
+2. Add `https://github.com/vantech14/eaton-scantronic-alarm-monitor-control` with category **Integration**.
+3. Download **Eaton Scantronic Alarm Monitor and Control** and restart Home Assistant.
 4. Open **Settings → Devices & services → Add integration** and search for
-   **Eaton / Scantronic Local BMS - Advanced**.
+   **Eaton Scantronic Alarm Monitor and Control**.
 
 ### Updating and rolling back with HACS
 
@@ -59,12 +63,12 @@ For updates, download the new version in HACS and restart Home Assistant. To rol
 
 ### Manual installation
 
-Download the repository/release source ZIP. Copy `custom_components/eaton_bms/`
+Download the repository/release source ZIP. Copy `custom_components/scantronic_alarm/`
 into your HA configuration directory, including its `brand/` and `translations/`
-folders. The manifest should be at `/config/custom_components/eaton_bms/manifest.json`.
+folders. The manifest should be at `/config/custom_components/scantronic_alarm/manifest.json`.
 Restart HA and add the integration through Devices & services. No YAML is required.
 
-When upgrading a previous manual installation, replace the integration files and
+When upgrading a previous manual installation within the same integration domain, replace the integration files and
 restart. Keep the existing integration entry; credentials, trusted certificate
 and entity identities remain in Home Assistant.
 
@@ -184,5 +188,5 @@ Reads: `/system/`, `/system/partitions/`, `/system/partitions-N/zones/`, `/outpu
 `/system/partitions-N/`, using the supplied user PIN with the BMS password.
 No installer/web login, `ssid` session or keypad simulation is used.
 
-Report issues at https://github.com/vantech14/eaton-bms-ha-custom/issues with your panel
+Report issues at https://github.com/vantech14/eaton-scantronic-alarm-monitor-control/issues with your panel
 model, firmware, HA version and sanitized logs. Never post credentials or raw HAR files.
