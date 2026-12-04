@@ -1,5 +1,5 @@
 {
-  "name": "Eaton / Scantronic Local BMS - Advanced",
+  "name": "Eaton Scantronic Alarm Monitor and Control",
   "homeassistant": "2026.10.1",
   "render_readme": true
 }

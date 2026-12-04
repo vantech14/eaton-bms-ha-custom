@@ -11,7 +11,7 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 import pytest
 import pytest_asyncio
 
-from custom_components.eaton_bms.api import BmsClient
+from custom_components.scantronic_alarm.api import BmsClient
 
 
 @pytest.fixture(autouse=True)
